@@ -143,9 +143,61 @@ def main():
         win_pct["wins"] / win_pct["games_played"]
     )
 
+    
+    # Strength of schedule: average opponent win percentage
+    home_opponents = regular_season[
+        ["season", "home_team", "away_team"]
+    ].rename(columns={
+        "home_team": "team_abbr",
+        "away_team": "opponent"
+    })
+
+    away_opponents = regular_season[
+        ["season", "away_team", "home_team"]
+    ].rename(columns={
+        "away_team": "team_abbr",
+        "home_team": "opponent"
+    })
+
+    opponents = pd.concat(
+        [home_opponents, away_opponents],
+        ignore_index=True
+    )
+
+    opponent_records = win_pct[
+        ["season", "team_abbr", "Win_Pct"]
+    ].rename(columns={
+        "team_abbr": "opponent",
+        "Win_Pct": "Opponent_Win_Pct"
+    })
+
+    opponents = opponents.merge(
+        opponent_records,
+        on=["season", "opponent"],
+        how="left",
+        validate="many_to_one"
+    )
+
+    if opponents["Opponent_Win_Pct"].isna().any():
+        raise ValueError("Missing opponent win percentages")
+
+    sos = (
+        opponents.groupby(["season", "team_abbr"])
+        ["Opponent_Win_Pct"]
+        .mean()
+        .reset_index(name="Strength_of_Schedule")
+    )
+
+    win_pct = win_pct.merge(
+        sos,
+        on=["season", "team_abbr"],
+        how="left",
+        validate="one_to_one"
+    )
+
     # Add win percentage to our team statistics
     teams = teams.merge(
-        win_pct[["season", "team_abbr", "Win_Pct"]],
+        win_pct[["season", "team_abbr", "Win_Pct", "Strength_of_Schedule"]],
         left_on=["Season", "team_abbr"],
         right_on=["season", "team_abbr"],
         how="left",
@@ -177,7 +229,8 @@ def main():
     "Def_Rush_YPG",
     "Def_Pass_YPG",
     "Def_Total_YPG",
-    "Win_Pct"
+    "Win_Pct",
+    "Strength_of_Schedule"
     ]
 
     # Attach home team statistics
