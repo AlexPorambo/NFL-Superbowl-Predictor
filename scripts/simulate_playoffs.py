@@ -77,7 +77,7 @@ playoff_teams = set(playoff_games["home_team"]) | set(
 print("2025 playoff teams:", sorted(playoff_teams))
 
 # Use the team mapping from prepare_data.py
-from prepare_data import TEAM_MAPPING
+from scripts.prepare_data import TEAM_MAPPING
 
 season_teams = teams[teams["Season"] == SEASON].copy()
 season_teams["team_abbr"] = season_teams["Team"].map(TEAM_MAPPING)
