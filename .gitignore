@@ -1,7 +1,27 @@
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
 .venv/
 venv/
 .env
+.env.*
+!.env.example
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Streamlit secrets
 .streamlit/secrets.toml
+
+# Temporary artifacts
+*.log
 .ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+
+# Generated models (uncomment if model artifacts should not be versioned)
+# models/*.joblib
+# models/*.pkl

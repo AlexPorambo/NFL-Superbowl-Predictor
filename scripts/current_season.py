@@ -1,12 +1,16 @@
 from pathlib import Path
-
+from datetime import date
 import nflreadpy as nfl
 import pandas as pd
 
-SEASON = 2026
+
+def current_nfl_season():
+    today = date.today()
+    return today.year if today.month >= 3 else today.year - 1
+SEASON = current_nfl_season()
 
 ROOT = Path(__file__).resolve().parent.parent
-OUTPUT = ROOT / "data" / "nfl_2026_stats.csv"
+OUTPUT = ROOT / "data" / f"nfl_{SEASON}_stats.csv"
 
 print(f"Loading {SEASON} NFL statistics...")
 
